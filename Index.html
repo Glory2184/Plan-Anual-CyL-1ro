@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Anual 2026 | Colegio Montano</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            montano: {
+              primary: '#1F3C88',   // Azul institucional (principal)
+              secondary: '#3F72AF', // Azul secundario
+              accent: '#F2C94C',    // Amarillo institucional (acento)
+              light: '#F8FAFC',
+              tint: '#EEF3FB'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FB;
+      color: #1E293B;
+    }
+
+    /* Custom Scrollbar for horizontal tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Editable field highlight */
+    .editable-field {
+      transition: all 0.2s ease;
+      border-bottom: 1.5px dashed transparent;
+    }
+    .edit-mode-active .editable-field {
+      background-color: rgba(242, 201, 76, 0.18);
+      border-bottom: 1.5px dashed #F2C94C;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: text;
+    }
+    .edit-mode-active .editable-field:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      color: #1F3C88;
+      box-shadow: 0 0 0 2px #F2C94C;
+    }
+
+    /* Smooth tab panel fade */
+    .tab-panel {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print optimization */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-show-all .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+        page-break-inside: avoid;
+      }
+      .shadow-lg, .shadow-md, .shadow-sm {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #CBD5E1 !important;
+      }
+      header {
+        background-color: #1F3C88 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bg-montano-primary, .bg-montano-secondary, .bg-montano-accent {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Notification Toast -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#1F3C88] text-white px-5 py-3 rounded-xl shadow-xl border-l-4 border-[#F2C94C] flex items-center gap-3">
+    <i class="fa-solid fa-circle-check text-[#F2C94C] text-lg"></i>
+    <span id="toast-message" class="text-sm font-medium">Cambios guardados correctamente</span>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="no-print bg-[#162C66] text-white/90 text-xs py-2 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#F2C94C]"></span>
+        <span class="font-medium tracking-wide">SISTEMA DE PLANIFICACIÓN ACADÉMICA · MODALIDAD PRESENCIAL</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleEditMode()" id="btn-edit-mode" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span id="edit-mode-label">Activar Edición</span>
+        </button>
+        <button onclick="openTemplateModal()" class="px-3 py-1 rounded-lg bg-[#3F72AF] hover:bg-[#3F72AF]/80 text-white font-semibold transition flex items-center gap-1.5" title="Adaptar esta plantilla a otra materia o grado">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#F2C94C]"></i>
+          <span>Adaptar a Otra Materia</span>
+        </button>
+        <button onclick="resetToDefault()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 transition flex items-center gap-1.5" title="Restaurar datos originales de Comunicación y Lenguaje">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden sm:inline">Restaurar Original</span>
+        </button>
+        <button onclick="printFullPlan()" class="px-3 py-1 rounded-lg bg-[#F2C94C] hover:bg-[#e5bc3b] text-[#1F3C88] font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i>
+          <span>Imprimir / PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Institutional Header -->
+  <header class="bg-[#1F3C88] text-white shadow-lg border-b-4 border-[#F2C94C]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        
+        <!-- Logo & Institution Title -->
+        <div class="flex items-center gap-4 sm:gap-5">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0 border-2 border-[#F2C94C] overflow-hidden">
+            <img 
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" 
+              alt="Logo Colegio Montano" 
+              class="w-full h-full object-contain rounded-xl"
+              onerror="this.onerror=null; this.src='https://placehold.co/120x120/1F3C88/F2C94C?text=CM';"
+            />
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F2C94C] text-[#1F3C88]">
+                <span data-field="institucion" class="editable-field">Colegio Montano</span>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#3F72AF] text-white">
+                <i class="fa-solid fa-school mr-1 text-[#F2C94C]"></i>
+                <span data-field="modalidad" class="editable-field">Modalidad Presencial</span>
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              <span data-field="tema" class="editable-field">Plan Anual 2026</span>
+            </h1>
+            <p class="text-sm sm:text-base text-blue-100 mt-0.5 font-medium">
+              Planificación Curricular por Competencias y Aprendizaje Activo
+            </p>
+          </div>
+        </div>
+
+        <!-- Editable Metadata Card -->
+        <div class="bg-[#162C66]/90 backdrop-blur-sm rounded-2xl p-4 border border-[#3F72AF]/60 shadow-inner grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 lg:min-w-[500px]">
+          <div class="bg-white/5 rounded-xl p-2.5 border-l-4 border-[#F2C94C]">
+            <span class="block text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Materia / Área</span>
+            <div data-field="materia" class="editable-field text-sm sm:text-base font-bold text-white mt-0.5">COMUNICACIÓN Y LENGUAJE</div>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5 border-l-4 border-[#3F72AF]">
+            <span class="block text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Grado</span>
+            <div data-field="grado" class="editable-field text-sm sm:text-base font-bold text-white mt-0.5">PRIMERO PRIMARIA</div>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5 border-l-4 border-[#F2C94C]">
+            <span class="block text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Docente</span>
+            <div data-field="docente" class="editable-field text-sm sm:text-base font-bold text-white mt-0.5">GLORIA RODRIGUEZ</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Roman Numeral Navigation Tabs -->
+  <nav class="no-print sticky top-0 z-30 bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-2 gap-2">
+        <div id="tabs-container" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 w-full">
+          <button onclick="switchTab('tab-1')" data-tab="tab-1" class="tab-btn active shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-[#1F3C88] text-white shadow-sm">
+            <span class="w-6 h-6 rounded-lg bg-[#F2C94C] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">I</span>
+            <span>Descriptor del Curso</span>
+          </button>
+          <button onclick="switchTab('tab-2')" data-tab="tab-2" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">II</span>
+            <span>Objetivos Generales</span>
+          </button>
+          <button onclick="switchTab('tab-3')" data-tab="tab-3" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">III</span>
+            <span>Competencias</span>
+          </button>
+          <button onclick="switchTab('tab-4')" data-tab="tab-4" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">IV</span>
+            <span>Indicadores de Logro</span>
+          </button>
+          <button onclick="switchTab('tab-5')" data-tab="tab-5" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">V</span>
+            <span>Métodos Didácticos</span>
+          </button>
+          <button onclick="switchTab('tab-6')" data-tab="tab-6" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">VI</span>
+            <span>Bibliografía</span>
+          </button>
+          <button onclick="switchTab('tab-7')" data-tab="tab-7" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#EEF3FB] text-[#1F3C88] flex items-center justify-center font-extrabold text-xs">VII</span>
+            <span>Contenidos</span>
+            <span id="badge-progress" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-[#3F72AF] text-white font-bold">0/82</span>
+          </button>
+          <button onclick="toggleAllView()" id="btn-all-view" class="shrink-0 ml-auto px-3 py-2 rounded-xl text-xs font-semibold border border-[#3F72AF] text-[#1F3C88] hover:bg-[#EEF3FB] transition flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group text-[#3F72AF]"></i>
+            <span>Ver Todo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- =====================================================================
+         SECTION I: DESCRIPTOR DEL CURSO
+    ====================================================================== -->
+    <section id="tab-1" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Section Banner -->
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">I</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">I) DESCRIPTOR DEL CURSO</h2>
+              <p class="text-xs text-blue-200">Propósito formativo, descriptores de aprendizaje y perfil de egreso del área</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-book-open-reader text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Propósito del Curso -->
+          <div class="bg-[#EEF3FB] rounded-2xl p-5 border-l-4 border-[#1F3C88]">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-[#1F3C88] text-[#F2C94C] flex items-center justify-center text-sm">
+                <i class="fa-solid fa-bullseye"></i>
+              </span>
+              <h3 class="text-base font-bold text-[#1F3C88] uppercase tracking-wide">Propósito del Curso</h3>
+            </div>
+            <p data-field="proposito" class="editable-field text-slate-700 leading-relaxed text-sm sm:text-base">
+              La clase de Comunicación y Lenguaje tiene como propósito desarrollar en los estudiantes las habilidades de escuchar, hablar, leer y escribir, fortaleciendo la comprensión, la expresión oral y escrita, así como el reconocimiento y uso adecuado del lenguaje en diferentes situaciones de la vida cotidiana.
+            </p>
+          </div>
+
+          <!-- Descriptores de Aprendizaje (1-12) -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-6 rounded-full bg-[#F2C94C]"></span>
+                <h3 class="text-lg font-bold text-[#1F3C88]">Descriptores de Aprendizaje</h3>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#3F72AF]/10 text-[#3F72AF]">12 Ejes de Desarrollo Comunicativo</span>
+            </div>
+
+            <div id="descriptores-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Populated dynamically via JS so it's editable & adaptable -->
+            </div>
+          </div>
+
+          <!-- Descripción General de la Competencia del Área -->
+          <div class="bg-gradient-to-r from-[#1F3C88] to-[#3F72AF] rounded-2xl p-6 text-white shadow-md relative overflow-hidden">
+            <div class="absolute right-4 top-4 opacity-10 text-7xl">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2C94C] text-[#1F3C88] text-xs font-extrabold uppercase tracking-wider mb-3">
+                <i class="fa-solid fa-award"></i>
+                <span>Descripción General de la Competencia del Área</span>
+              </div>
+              <p data-field="competenciaGeneral" class="editable-field text-white/95 leading-relaxed text-sm sm:text-base font-medium">
+                Al finalizar primero primaria, se espera que el estudiante desarrolle habilidades básicas de comunicación oral y escrita, reconozca y utilice el código alfabético, lea y comprenda palabras, oraciones y textos sencillos, y exprese sus ideas de forma clara y ordenada, fortaleciendo así las bases necesarias para continuar su proceso de aprendizaje.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION II: OBJETIVOS GENERALES
+    ====================================================================== -->
+    <section id="tab-2" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">II</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">II) OBJETIVOS GENERALES</h2>
+              <p class="text-xs text-blue-200">Meta formativa integral y aplicación práctica en el aula presencial</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-compass text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Main Objective Card -->
+          <div class="bg-white rounded-2xl p-6 border-2 border-[#3F72AF]/30 shadow-sm relative">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-[#1F3C88] text-[#F2C94C] flex items-center justify-center text-xl shrink-0 shadow">
+                <i class="fa-solid fa-flag-checkered"></i>
+              </div>
+              <div class="space-y-2 flex-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#3F72AF]">Objetivo General del Área</span>
+                <p data-field="objetivoGeneral" class="editable-field text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                  Desarrollar en los estudiantes las habilidades de escuchar, hablar, leer y escribir mediante actividades significativas y dinámicas que fortalezcan la expresión oral, la comprensión auditiva y lectora, el reconocimiento de letras y sonidos, así como la formación de palabras y oraciones sencillas, promoviendo una comunicación clara, coherente y efectiva en diferentes situaciones de la vida cotidiana.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Pillars Practical Classroom Breakdown -->
+          <div>
+            <h3 class="text-base font-bold text-[#1F3C88] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-chalkboard-user text-[#3F72AF]"></i>
+              <span>Aterrizaje Práctico en el Aula (4 Habilidades Comunicativas)</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-[#EEF3FB] rounded-2xl p-4 border-t-4 border-[#1F3C88]">
+                <div class="w-10 h-10 rounded-xl bg-white text-[#1F3C88] flex items-center justify-center mb-3 shadow-sm">
+                  <i class="fa-solid fa-ear-listen text-lg"></i>
+                </div>
+                <h4 class="font-bold text-[#1F3C88] text-sm mb-1">1. Escuchar</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Comprensión auditiva activa mediante cuentos narrados, seguimiento de instrucciones orales y escucha respetuosa en plenaria.</p>
+              </div>
+              <div class="bg-[#EEF3FB] rounded-2xl p-4 border-t-4 border-[#3F72AF]">
+                <div class="w-10 h-10 rounded-xl bg-white text-[#3F72AF] flex items-center justify-center mb-3 shadow-sm">
+                  <i class="fa-solid fa-comments text-lg"></i>
+                </div>
+                <h4 class="font-bold text-[#1F3C88] text-sm mb-1">2. Hablar</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Expresión oral fluida en diálogos socráticos, narración de experiencias cotidianas, dramatizaciones y exposiciones grupales.</p>
+              </div>
+              <div class="bg-[#EEF3FB] rounded-2xl p-4 border-t-4 border-[#F2C94C]">
+                <div class="w-10 h-10 rounded-xl bg-white text-[#1F3C88] flex items-center justify-center mb-3 shadow-sm">
+                  <i class="fa-solid fa-book-open text-lg"></i>
+                </div>
+                <h4 class="font-bold text-[#1F3C88] text-sm mb-1">3. Leer</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Conciencia fonológica, decodificación alfabética progresiva, lectura de sílabas, palabras, oraciones y Lecturas Estelares.</p>
+              </div>
+              <div class="bg-[#EEF3FB] rounded-2xl p-4 border-t-4 border-[#1F3C88]">
+                <div class="w-10 h-10 rounded-xl bg-white text-[#3F72AF] flex items-center justify-center mb-3 shadow-sm">
+                  <i class="fa-solid fa-pen-nib text-lg"></i>
+                </div>
+                <h4 class="font-bold text-[#1F3C88] text-sm mb-1">4. Escribir</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Direccionalidad del trazo, formación de palabras y oraciones con sentido completo, uso de mayúsculas y signos de puntuación.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION III: COMPETENCIAS
+    ====================================================================== -->
+    <section id="tab-3" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">III</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">III) COMPETENCIAS</h2>
+              <p class="text-xs text-blue-200">Competencias específicas del área y Competencias Institucionales Colegio Montano (CM)</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-medal text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-8">
+          <!-- 8 Competencias del Área -->
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="w-2.5 h-6 rounded-full bg-[#3F72AF]"></span>
+              <h3 class="text-lg font-bold text-[#1F3C88]">Competencias Específicas del Área</h3>
+            </div>
+            <div id="competencias-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Competencias CM (Fin en Mente) -->
+          <div class="bg-[#1F3C88] rounded-2xl p-6 text-white border-b-4 border-[#F2C94C] shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#F2C94C] text-[#1F3C88] flex items-center justify-center font-extrabold text-base shadow">
+                  CM
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-white">Competencias CM (Fin en Mente)</h3>
+                  <p class="text-xs text-blue-200">Formación integral para la vida y el liderazgo estudiantil</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-[#F2C94C] border border-[#F2C94C]/40">
+                Sello Institucional Colegio Montano
+              </span>
+            </div>
+
+            <p data-field="competenciasCM" class="editable-field text-blue-50 text-sm sm:text-base leading-relaxed mb-5 bg-white/5 p-4 rounded-xl border border-white/10">
+              El fin en mente es alcanzar competencias académicas y en general competencias para la vida como pensamiento crítico y resolución de problemas, colaboración y trabajo en equipo, competencias digitales, comunicación efectiva, creatividad e innovación, aprendizaje autónomo y adaptabilidad, conciencia global y cultural, ética y ciudadanía digital, gestión emocional y resiliencia, conciencia ecológica y sostenibilidad, así como el desempeño de roles de liderazgo.
+            </p>
+
+            <!-- Interactive CM Chips -->
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-brain text-[#F2C94C]"></i> Pensamiento crítico y resolución de problemas
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-people-group text-[#F2C94C]"></i> Colaboración y trabajo en equipo
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-laptop-code text-[#F2C94C]"></i> Competencias digitales
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-comments text-[#F2C94C]"></i> Comunicación efectiva
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-lightbulb text-[#F2C94C]"></i> Creatividad e innovación
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-seedling text-[#F2C94C]"></i> Aprendizaje autónomo y adaptabilidad
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-globe text-[#F2C94C]"></i> Conciencia global y cultural
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-shield-halved text-[#F2C94C]"></i> Ética y ciudadanía digital
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-heart-pulse text-[#F2C94C]"></i> Gestión emocional y resiliencia
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-leaf text-[#F2C94C]"></i> Conciencia ecológica y sostenibilidad
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#F2C94C] hover:text-[#1F3C88] transition text-xs font-semibold flex items-center gap-1.5 cursor-default">
+                <i class="fa-solid fa-crown text-[#F2C94C]"></i> Desempeño de roles de liderazgo
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION IV: INDICADORES DE LOGRO
+    ====================================================================== -->
+    <section id="tab-4" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">IV</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">IV) INDICADORES DE LOGRO</h2>
+              <p class="text-xs text-blue-200">Evidencias observables del desempeño estudiantil y evaluación formativa</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chart-line text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Key Institutional Indicator Highlight -->
+          <div class="bg-[#EEF3FB] rounded-2xl p-6 border-2 border-[#1F3C88] flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-[#F2C94C] text-[#1F3C88] flex items-center justify-center text-2xl shrink-0 shadow">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="flex-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#1F3C88] text-white text-[11px] font-bold uppercase tracking-wider mb-1">
+                Indicador de Logro Institucional Clave
+              </span>
+              <h3 data-field="indicadorPrincipal" class="editable-field text-lg sm:text-xl font-extrabold text-[#1F3C88]">
+                Emite juicios argumentando procedimientos y resultados.
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                El estudiante explica con sus propias palabras cómo construyó una palabra, oración o respuesta lectora, justificando sus ideas durante la plenaria y el diálogo socrático.
+              </p>
+            </div>
+          </div>
+
+          <!-- Practical Classroom Rubric / Unit Indicators -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-[#1F3C88] flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-[#3F72AF]"></i>
+                <span>Indicadores Operativos por Unidad (Aplicación en Aula)</span>
+              </h3>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#3F72AF] text-white text-xs uppercase tracking-wider">
+                    <th class="py-3 px-4 font-bold">Unidad</th>
+                    <th class="py-3 px-4 font-bold">Indicador de Logro Observable</th>
+                    <th class="py-3 px-4 font-bold">Evidencia en Aula Presencial</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-[#1F3C88] whitespace-nowrap">Unidad 1</td>
+                    <td class="py-3 px-4 text-slate-700">Asocia fonemas y grafemas del abecedario, sílabas directas, inversas y complejas para leer y escribir palabras y oraciones iniciales.</td>
+                    <td class="py-3 px-4 text-slate-600 text-xs">Dictados fonológicos, lectura en voz alta y cuaderno de lectoescritura.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-[#1F3C88] whitespace-nowrap">Unidad 2</td>
+                    <td class="py-3 px-4 text-slate-700">Interpreta mensajes del entorno, participa en diálogos respetuosos, divide palabras en sílabas y clasifica sustantivos.</td>
+                    <td class="py-3 px-4 text-slate-600 text-xs">Juegos de roles, clasificación de tarjetas léxicas y análisis de partes del libro.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-[#1F3C88] whitespace-nowrap">Unidad 3</td>
+                    <td class="py-3 px-4 text-slate-700">Sigue instrucciones orales y escritas, describe personajes y objetos utilizando concordancia de género, número, adjetivos y verbos.</td>
+                    <td class="py-3 px-4 text-slate-600 text-xs">Elaboración de instructivos sencillos, recitado de poemas y descripciones ilustradas.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-[#1F3C88] whitespace-nowrap">Unidad 4</td>
+                    <td class="py-3 px-4 text-slate-700">Redacta oraciones y párrafos cortos con sentido completo, empleando mayúsculas, signos de interrogación/exclamación y argumentando sus opiniones.</td>
+                    <td class="py-3 px-4 text-slate-600 text-xs">Foro de opinión en plenaria, narración escrita de experiencias y evaluación integral.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION V: MÉTODOS DIDÁCTICOS
+    ====================================================================== -->
+    <section id="tab-5" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">V</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">V) MÉTODOS DIDÁCTICOS</h2>
+              <p class="text-xs text-blue-200">Enfoques pedagógicos activos y estructura del Periodo Doble (70 minutos)</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-people-arrows text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-8">
+          <!-- Pedagogical Approaches Badges -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-[#EEF3FB] p-4 rounded-2xl border border-[#3F72AF]/20 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#1F3C88] text-[#F2C94C] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-arrows-spin"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-[#1F3C88] text-sm">Método de los Cuatro Momentos</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Activo colaborativo centrado en el estudiante.</p>
+              </div>
+            </div>
+            <div class="bg-[#EEF3FB] p-4 rounded-2xl border border-[#3F72AF]/20 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#3F72AF] text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-diagram-project"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-[#1F3C88] text-sm">Aprendizaje Basado en Proyectos</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Aplicación práctica en situaciones reales.</p>
+              </div>
+            </div>
+            <div class="bg-[#EEF3FB] p-4 rounded-2xl border border-[#3F72AF]/20 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#1F3C88] text-[#F2C94C] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-cubes"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-[#1F3C88] text-sm">Constructivismo</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Construcción significativa a partir de presaberes.</p>
+              </div>
+            </div>
+            <div class="bg-[#EEF3FB] p-4 rounded-2xl border border-[#3F72AF]/20 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-[#1F3C88] text-sm">Competencias Académicas y CM</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Desarrollo integral cognitivo y socioemocional.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lectura Previa y Diálogo Socrático -->
+          <div class="bg-amber-50/80 border-l-4 border-[#F2C94C] rounded-r-2xl p-5 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-[#F2C94C] text-[#1F3C88] flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-[#1F3C88] text-base">Estrategia de Aula Invertida y Diálogo Socrático</h3>
+              <p class="text-slate-700 text-sm sm:text-base mt-1 leading-relaxed">
+                Se trabajará la <strong>lectura previa en casa</strong>, para que el alumno active sus presaberes y participe activamente en el aula durante el <strong>diálogo socrático</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Método del Periodo Doble (70 Minutos) -->
+          <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-[#1F3C88] text-[#F2C94C] text-xs font-extrabold uppercase tracking-wider">
+                  Estructura de Clase Presencial
+                </span>
+                <h3 class="text-xl font-extrabold text-[#1F3C88] mt-1.5">Método del Periodo Doble (70 Minutos)</h3>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                <i class="fa-regular fa-clock text-[#3F72AF] text-lg"></i>
+                <div>
+                  <span class="block text-[10px] uppercase font-bold text-slate-400">Duración Total</span>
+                  <span class="text-base font-extrabold text-[#1F3C88]">70 Minutos</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Time Distribution Bar -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span>Distribución sugerida del tiempo en aula (70 min):</span>
+                <span id="total-minutes-display" class="text-[#1F3C88] font-bold">Total: 70 min</span>
+              </div>
+              <div class="w-full h-4 rounded-full overflow-hidden flex shadow-inner bg-slate-200">
+                <div id="bar-m1" style="width: 21.4%" class="bg-[#F2C94C] transition-all duration-300" title="Momento 1: Introducción motivante"></div>
+                <div id="bar-m2" style="width: 28.6%" class="bg-[#3F72AF] transition-all duration-300" title="Momento 2: Trabajo individual"></div>
+                <div id="bar-m3" style="width: 28.6%" class="bg-[#1F3C88] transition-all duration-300" title="Momento 3: Trabajo en equipo"></div>
+                <div id="bar-m4" style="width: 21.4%" class="bg-emerald-600 transition-all duration-300" title="Momento 4: Plenaria"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#F2C94C]"></span> 1. Intro (<span id="lbl-m1">15</span>m)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#3F72AF]"></span> 2. Individual (<span id="lbl-m2">20</span>m)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#1F3C88]"></span> 3. Equipo (<span id="lbl-m3">20</span>m)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> 4. Plenaria (<span id="lbl-m4">15</span>m)</span>
+              </div>
+            </div>
+
+            <!-- 4 Moments Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Moment 1 -->
+              <div class="bg-white rounded-2xl p-5 border-t-4 border-[#F2C94C] shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-[#F2C94C]/30 text-[#1F3C88] text-xs font-extrabold">MOMENTO 1</span>
+                    <div class="flex items-center gap-1 text-xs text-slate-500 no-print">
+                      <input type="number" min="5" max="40" value="15" onchange="updateTimerBar()" id="input-m1" class="w-12 text-center border border-slate-300 rounded-md py-0.5 font-bold text-[#1F3C88]" />
+                      <span>min</span>
+                    </div>
+                  </div>
+                  <h4 class="text-base font-bold text-[#1F3C88] mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-music text-[#F2C94C]"></i>
+                    <span>Introducción Motivante</span>
+                  </h4>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Este paso del proceso tiene como función activar los presaberes del educando (cantamos, discutimos, adivinamos, jugamos, lluvia de ideas, etc.).
+                  </p>
+                </div>
+              </div>
+
+              <!-- Moment 2 -->
+              <div class="bg-white rounded-2xl p-5 border-t-4 border-[#3F72AF] shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-[#3F72AF]/15 text-[#3F72AF] text-xs font-extrabold">MOMENTO 2</span>
+                    <div class="flex items-center gap-1 text-xs text-slate-500 no-print">
+                      <input type="number" min="5" max="40" value="20" onchange="updateTimerBar()" id="input-m2" class="w-12 text-center border border-slate-300 rounded-md py-0.5 font-bold text-[#1F3C88]" />
+                      <span>min</span>
+                    </div>
+                  </div>
+                  <h4 class="text-base font-bold text-[#1F3C88] mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-[#3F72AF]"></i>
+                    <span>Trabajo Individual</span>
+                  </h4>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    En este momento del proceso, el educando pone en el lugar de trabajo toda su potencialidad como individuo, sus habilidades y destrezas que le permitan hacer su trabajo.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Moment 3 -->
+              <div class="bg-white rounded-2xl p-5 border-t-4 border-[#1F3C88] shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-[#1F3C88]/10 text-[#1F3C88] text-xs font-extrabold">MOMENTO 3</span>
+                    <div class="flex items-center gap-1 text-xs text-slate-500 no-print">
+                      <input type="number" min="5" max="40" value="20" onchange="updateTimerBar()" id="input-m3" class="w-12 text-center border border-slate-300 rounded-md py-0.5 font-bold text-[#1F3C88]" />
+                      <span>min</span>
+                    </div>
+                  </div>
+                  <h4 class="text-base font-bold text-[#1F3C88] mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-people-group text-[#1F3C88]"></i>
+                    <span>Trabajo en Equipo</span>
+                  </h4>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    En este momento del proceso el educando debe trabajar interactuando con sus compañeros, desempeñando un rol y con una meta determinada: <strong>“todos para uno y uno para todos”</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Moment 4 -->
+              <div class="bg-white rounded-2xl p-5 border-t-4 border-emerald-600 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">MOMENTO 4</span>
+                    <div class="flex items-center gap-1 text-xs text-slate-500 no-print">
+                      <input type="number" min="5" max="40" value="15" onchange="updateTimerBar()" id="input-m4" class="w-12 text-center border border-slate-300 rounded-md py-0.5 font-bold text-[#1F3C88]" />
+                      <span>min</span>
+                    </div>
+                  </div>
+                  <h4 class="text-base font-bold text-[#1F3C88] mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-bullhorn text-emerald-600"></i>
+                    <span>Plenaria</span>
+                  </h4>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Este momento del proceso es muy importante, ya que los educandos fomentan el hablar en público, exponen sus sentimientos y emociones al grupo y explican el trabajo o conclusión a la que han llegado.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION VI: BIBLIOGRAFÍA
+    ====================================================================== -->
+    <section id="tab-6" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">VI</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">VI) BIBLIOGRAFÍA</h2>
+              <p class="text-xs text-blue-200">Referencias bibliográficas oficiales y recursos de apoyo docente</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-book-bookmark text-2xl text-[#F2C94C]/80 hidden sm:block"></i>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Primary Textbook Card -->
+          <div class="bg-[#EEF3FB] rounded-2xl p-6 border-l-4 border-[#1F3C88] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-16 rounded-xl bg-[#1F3C88] text-[#F2C94C] flex flex-col items-center justify-center shrink-0 shadow">
+                <i class="fa-solid fa-book text-2xl"></i>
+                <span class="text-[9px] font-bold uppercase mt-1 text-white">Texto Base</span>
+              </div>
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F2C94C] text-[#1F3C88] uppercase">Bibliografía Principal</span>
+                <h3 data-field="biblioTitulo" class="editable-field text-lg font-extrabold text-[#1F3C88] mt-1">
+                  Comunicación y Lenguaje
+                </h3>
+                <p data-field="biblioEditorial" class="editable-field text-sm font-semibold text-[#3F72AF]">
+                  Equipo Editorial Susaeta Ediciones · Serie Innova
+                </p>
+                <p class="text-xs text-slate-500 mt-1">Libro de texto del estudiante, guía docente, lecturas estelares y cuaderno de actividades de lectoescritura.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Additional Editable Bibliography List -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-[#1F3C88] uppercase tracking-wider">Recursos Complementarios y Material de Aula</h4>
+              <button onclick="addBibliographyItem()" class="no-print px-3 py-1.5 rounded-xl bg-[#3F72AF] hover:bg-[#1F3C88] text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Agregar Referencia
+              </button>
+            </div>
+            <ul id="biblio-list" class="space-y-2">
+              <!-- Populated via JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION VII: CONTENIDOS (82 TEMAS EN 4 UNIDADES)
+    ====================================================================== -->
+    <section id="tab-7" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-[#1F3C88] px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-4 border-[#F2C94C]">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F2C94C] text-[#1F3C88] font-extrabold text-lg flex items-center justify-center shadow-sm">VII</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">VII) CONTENIDOS PROGRAMÁTICOS</h2>
+              <p class="text-xs text-blue-200">Secuencia curricular organizada por unidades con seguimiento de avance en aula</p>
+            </div>
+          </div>
+
+          <!-- Progress Widget -->
+          <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/15 flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Avance Anual</span>
+              <span id="progress-text" class="text-sm font-extrabold text-[#F2C94C]">0% (0 de 82)</span>
+            </div>
+            <div class="w-24 h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-[#F2C94C] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Controls: Unit Filters, Search & Add Topic -->
+          <div class="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <!-- Unit Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="filterUnit('all')" data-unit-filter="all" class="unit-filter-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1F3C88] text-white transition">
+                Todas las Unidades (82)
+              </button>
+              <button onclick="filterUnit(1)" data-unit-filter="1" class="unit-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-[#EEF3FB] transition">
+                Unidad 1 (1–38)
+              </button>
+              <button onclick="filterUnit(2)" data-unit-filter="2" class="unit-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-[#EEF3FB] transition">
+                Unidad 2 (39–55)
+              </button>
+              <button onclick="filterUnit(3)" data-unit-filter="3" class="unit-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-[#EEF3FB] transition">
+                Unidad 3 (56–69)
+              </button>
+              <button onclick="filterUnit(4)" data-unit-filter="4" class="unit-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-[#EEF3FB] transition">
+                Unidad 4 (70–82)
+              </button>
+            </div>
+
+            <!-- Search and Add -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 sm:w-56">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input 
+                  type="text" 
+                  id="search-topics" 
+                  oninput="renderTopics()" 
+                  placeholder="Buscar tema o consonante..." 
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1F3C88] bg-white"
+                />
+              </div>
+              <button onclick="openAddTopicModal()" class="px-3.5 py-2 rounded-xl bg-[#3F72AF] hover:bg-[#1F3C88] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-plus text-[#F2C94C]"></i>
+                <span>Nuevo Tema</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Topics Container Grouped by Unit -->
+          <div id="topics-container" class="space-y-6">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-semibold text-[#1F3C88]">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#F2C94C]"></span>
+        <span>Colegio Montano · Planificación Anual 2026 · Modalidad Presencial</span>
+      </div>
+      <div>
+        <span>Plantilla Curricular Adaptable · Desarrollo de Competencias y Aprendizaje Activo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL: ADAPTAR PLANTILLA A OTRA MATERIA / GRADO
+  ====================================================================== -->
+  <div id="template-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#F2C94C]"></i>
+          <h3 class="text-white font-bold text-base">Adaptar Plan Anual a Cualquier Materia</h3>
+        </div>
+        <button onclick="closeTemplateModal()" class="text-white/80 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Personaliza los datos institucionales del <strong>Colegio Montano</strong> para reutilizar esta estructura en cualquier asignatura o grado. También puedes activar el botón <em>"Activar Edición"</em> para editar textos directamente en pantalla.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#1F3C88] mb-1">Materia / Área</label>
+            <input type="text" id="modal-materia" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#1F3C88] mb-1">Grado</label>
+            <input type="text" id="modal-grado" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#1F3C88] mb-1">Docente</label>
+            <input type="text" id="modal-docente" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#1F3C88] mb-1">Tema / Ciclo</label>
+            <input type="text" id="modal-tema" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]" />
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="clearContentsForNewSubject()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-eraser"></i> Vaciar Contenidos para Materia Nueva
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button onclick="closeTemplateModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button onclick="saveTemplateModal()" class="px-4 py-2 rounded-xl bg-[#1F3C88] hover:bg-[#3F72AF] text-white text-xs font-bold shadow">Aplicar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: AGREGAR NUEVO TEMA A CONTENIDOS
+  ====================================================================== -->
+  <div id="topic-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#1F3C88] px-6 py-4 flex items-center justify-between border-b-4 border-[#F2C94C]">
+        <h3 class="text-white font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-[#F2C94C]"></i>
+          <span>Agregar Tema al Plan Anual</span>
+        </h3>
+        <button onclick="closeAddTopicModal()" class="text-white/80 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#1F3C88] mb-1">Unidad Correspondiente</label>
+          <select id="new-topic-unit" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]">
+            <option value="1">Unidad 1</option>
+            <option value="2">Unidad 2</option>
+            <option value="3">Unidad 3</option>
+            <option value="4">Unidad 4</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#1F3C88] mb-1">Título del Contenido / Tema</label>
+          <input type="text" id="new-topic-title" placeholder="Ej. Taller de lectura comprensiva" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1F3C88]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeAddTopicModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button onclick="confirmAddTopic()" class="px-4 py-2 rounded-xl bg-[#1F3C88] hover:bg-[#3F72AF] text-white text-xs font-bold">Agregar Tema</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC & DATA STATE
+  ====================================================================== -->
+  <script>
+    const STORAGE_KEY = 'colegio_montano_plan_anual_2026_v1';
+
+    // Default complete dataset for Comunicación y Lenguaje - Primero Primaria
+    const DEFAULT_DATA = {
+      meta: {
+        institucion: 'Colegio Montano',
+        modalidad: 'Modalidad Presencial',
+        tema: 'Plan Anual 2026',
+        materia: 'COMUNICACIÓN Y LENGUAJE',
+        grado: 'PRIMERO PRIMARIA',
+        docente: 'GLORIA RODRIGUEZ',
+        proposito: 'La clase de Comunicación y Lenguaje tiene como propósito desarrollar en los estudiantes las habilidades de escuchar, hablar, leer y escribir, fortaleciendo la comprensión, la expresión oral y escrita, así como el reconocimiento y uso adecuado del lenguaje en diferentes situaciones de la vida cotidiana.',
+        competenciaGeneral: 'Al finalizar primero primaria, se espera que el estudiante desarrolle habilidades básicas de comunicación oral y escrita, reconozca y utilice el código alfabético, lea y comprenda palabras, oraciones y textos sencillos, y exprese sus ideas de forma clara y ordenada, fortaleciendo así las bases necesarias para continuar su proceso de aprendizaje.',
+        objetivoGeneral: 'Desarrollar en los estudiantes las habilidades de escuchar, hablar, leer y escribir mediante actividades significativas y dinámicas que fortalezcan la expresión oral, la comprensión auditiva y lectora, el reconocimiento de letras y sonidos, así como la formación de palabras y oraciones sencillas, promoviendo una comunicación clara, coherente y efectiva en diferentes situaciones de la vida cotidiana.',
+        competenciasCM: 'El fin en mente es alcanzar competencias académicas y en general competencias para la vida como pensamiento crítico y resolución de problemas, colaboración y trabajo en equipo, competencias digitales, comunicación efectiva, creatividad e innovación, aprendizaje autónomo y adaptabilidad, conciencia global y cultural, ética y ciudadanía digital, gestión emocional y resiliencia, conciencia ecológica y sostenibilidad, así como el desempeño de roles de liderazgo.',
+        indicadorPrincipal: 'Emite juicios argumentando procedimientos y resultados.',
+        biblioTitulo: 'Comunicación y Lenguaje',
+        biblioEditorial: 'Equipo Editorial Susaeta Ediciones · Serie Innova'
+      },
+      descriptores: [
+        { num: 1, title: 'Expresión oral', desc: 'Expresa ideas, pensamientos, sentimientos y experiencias utilizando un vocabulario adecuado y pronunciando correctamente las palabras.' },
+        { num: 2, title: 'Comprensión auditiva', desc: 'Escucha con atención cuentos, relatos, instrucciones y conversaciones, demostrando comprensión mediante respuestas relacionadas con lo escuchado.' },
+        { num: 3, title: 'Conciencia fonológica', desc: 'Identifica sonidos iniciales y finales de las palabras, reconoce sílabas y establece relaciones entre sonidos y letras.' },
+        { num: 4, title: 'Lectura inicial', desc: 'Reconoce las letras del abecedario, relaciona grafemas con fonemas y desarrolla progresivamente la habilidad para leer sílabas, palabras y oraciones sencillas.' },
+        { num: 5, title: 'Comprensión lectora', desc: 'Lee textos cortos y sencillos, identifica personajes, acontecimientos e información importante, respondiendo preguntas sobre lo leído.' },
+        { num: 6, title: 'Escritura', desc: 'Escribe letras, sílabas, palabras y oraciones sencillas, respetando progresivamente la direccionalidad, el trazo y el espacio entre palabras.' },
+        { num: 7, title: 'Producción escrita', desc: 'Construye oraciones sencillas para comunicar ideas, utilizando mayúsculas al inicio y punto final cuando corresponde.' },
+        { num: 8, title: 'Vocabulario', desc: 'Enriquece su vocabulario mediante el reconocimiento y uso de sustantivos, adjetivos, verbos, sinónimos, antónimos y familias de palabras.' },
+        { num: 9, title: 'Gramática básica', desc: 'Reconoce y utiliza elementos básicos de la oración, como el sujeto y el predicado, identificando diferentes tipos de oraciones.' },
+        { num: 10, title: 'Uso de signos de puntuación', desc: 'Identifica y utiliza adecuadamente los signos de interrogación, exclamación y puntuación básica en la escritura.' },
+        { num: 11, title: 'Comunicación y convivencia', desc: 'Participa en conversaciones respetando los turnos para hablar, escuchando las opiniones de sus compañeros y comunicándose de manera respetuosa.' },
+        { num: 12, title: 'Desarrollo de la fluidez lectora', desc: 'Fortalece la velocidad, precisión y entonación al leer, desarrollando progresivamente seguridad y autonomía en la lectura.' }
+      ],
+      competencias: [
+        { num: 1, title: 'Competencia de expresión oral', desc: 'Se comunica oralmente con claridad y confianza, expresando ideas, sentimientos, experiencias y opiniones, utilizando vocabulario adecuado y respetando las normas básicas de conversación.' },
+        { num: 2, title: 'Competencia de comprensión auditiva', desc: 'Escucha, comprende e interpreta mensajes orales, instrucciones, cuentos y relatos, identificando información importante y respondiendo de manera apropiada.' },
+        { num: 3, title: 'Competencia de conciencia fonológica', desc: 'Reconoce y diferencia los sonidos del lenguaje, identifica letras, sílabas y fonemas, estableciendo relaciones entre los sonidos y su representación escrita.' },
+        { num: 4, title: 'Competencia de lectura', desc: 'Desarrolla progresivamente la habilidad lectora mediante el reconocimiento de letras, formación de sílabas, lectura de palabras, oraciones y textos cortos, fortaleciendo la fluidez y precisión.' },
+        { num: 5, title: 'Competencia de comprensión lectora', desc: 'Comprende textos sencillos, identifica personajes, ideas principales y acontecimientos, respondiendo preguntas y relacionando la lectura con sus experiencias cotidianas.' },
+        { num: 6, title: 'Competencia de producción escrita', desc: 'Escribe letras, sílabas, palabras y oraciones sencillas, aplicando progresivamente las normas básicas de escritura, el uso de mayúsculas, separación de palabras y signos de puntuación.' },
+        { num: 7, title: 'Competencia de conocimiento y aplicación del lenguaje', desc: 'Identifica y utiliza elementos básicos de la lengua, como sustantivos, adjetivos, verbos, sinónimos, antónimos, sujeto y predicado, para mejorar su expresión oral y escrita.' },
+        { num: 8, title: 'Competencia de comunicación y convivencia', desc: 'Participa activamente en situaciones comunicativas, expresa sus ideas con respeto, escucha a los demás y reconoce la importancia del lenguaje como medio para relacionarse y convivir.' }
+      ],
+      bibliografiaExtra: [
+        'Antología de cuentos infantiles y lecturas estelares para el fomento del diálogo socrático en el aula.',
+        'Tarjetas fonológicas, abecedario móvil y material manipulativo de lectoescritura Colegio Montano.'
+      ],
+      contenidos: [
+        // UNIDAD 1 (1 - 38)
+        { id: 1, unit: 1, title: 'Prepárate para la misión', done: false },
+        { id: 2, unit: 1, title: 'Prepárate para leer', done: false },
+        { id: 3, unit: 1, title: 'Prepárate para escribir', done: false },
+        { id: 4, unit: 1, title: 'Ejercicios de lectoescritura', done: false },
+        { id: 5, unit: 1, title: 'Abecedario', done: false },
+        { id: 6, unit: 1, title: 'Vocales', done: false },
+        { id: 7, unit: 1, title: 'Consonante M - m', done: false },
+        { id: 8, unit: 1, title: 'Consonante P - p', done: false },
+        { id: 9, unit: 1, title: 'Consonante S - s', done: false },
+        { id: 10, unit: 1, title: 'Consonante L - l', done: false },
+        { id: 11, unit: 1, title: 'Consonante N - n', done: false },
+        { id: 12, unit: 1, title: 'Consonante T - t', done: false },
+        { id: 13, unit: 1, title: 'Consonante D - d', done: false },
+        { id: 14, unit: 1, title: 'Consonante R - r', done: false },
+        { id: 15, unit: 1, title: 'Ortografía en órbita', done: false },
+        { id: 16, unit: 1, title: 'Consonante C - c en sonidos ca - co - cu', done: false },
+        { id: 17, unit: 1, title: 'Consonante Ñ - ñ', done: false },
+        { id: 18, unit: 1, title: 'Consonante V - v', done: false },
+        { id: 19, unit: 1, title: 'Consonante B - b', done: false },
+        { id: 20, unit: 1, title: 'Consonante G - g en sonidos ga - go - gu', done: false },
+        { id: 21, unit: 1, title: 'Consonante Y - y', done: false },
+        { id: 22, unit: 1, title: 'Consonante F - f', done: false },
+        { id: 23, unit: 1, title: 'Consonante H - h', done: false },
+        { id: 24, unit: 1, title: 'Consonante J - j', done: false },
+        { id: 25, unit: 1, title: 'Consonante Z - z', done: false },
+        { id: 26, unit: 1, title: 'Consonante G - g en sonidos ge - gi', done: false },
+        { id: 27, unit: 1, title: 'Consonante C - c en sonidos ce - ci', done: false },
+        { id: 28, unit: 1, title: 'Consonante X - x', done: false },
+        { id: 29, unit: 1, title: 'Consonante K - k / W - w', done: false },
+        { id: 30, unit: 1, title: 'Dígrafos rr - ll - ch', done: false },
+        { id: 31, unit: 1, title: 'Dígrafos qu - gu y sonido gü', done: false },
+        { id: 32, unit: 1, title: 'Diptongos', done: false },
+        { id: 33, unit: 1, title: 'Sílabas inversas', done: false },
+        { id: 34, unit: 1, title: 'Sílabas complejas', done: false },
+        { id: 35, unit: 1, title: 'Comprensión lectora', done: false },
+        { id: 36, unit: 1, title: 'Lecturas estelares', done: false },
+        { id: 37, unit: 1, title: 'Ejercicios de escritura', done: false },
+        { id: 38, unit: 1, title: 'Evaluación', done: false },
+
+        // UNIDAD 2 (39 - 55)
+        { id: 39, unit: 2, title: 'Prepárate para la misión', done: false },
+        { id: 40, unit: 2, title: 'Mensajes del entorno', done: false },
+        { id: 41, unit: 2, title: 'Las onomatopeyas', done: false },
+        { id: 42, unit: 2, title: 'Practico respeto al dar y recibir mensajes', done: false },
+        { id: 43, unit: 2, title: 'Formas de comunicar las ideas', done: false },
+        { id: 44, unit: 2, title: 'Tipos de comunicación', done: false },
+        { id: 45, unit: 2, title: 'Diálogos', done: false },
+        { id: 46, unit: 2, title: 'El libro y sus partes', done: false },
+        { id: 47, unit: 2, title: 'Personajes y acciones en una historia', done: false },
+        { id: 48, unit: 2, title: 'Lecturas estelares', done: false },
+        { id: 49, unit: 2, title: 'Palabras y sílabas', done: false },
+        { id: 50, unit: 2, title: 'Palabras según su número de sílabas', done: false },
+        { id: 51, unit: 2, title: 'Sílabas directas o indirectas', done: false },
+        { id: 52, unit: 2, title: 'Todo tiene un nombre', done: false },
+        { id: 53, unit: 2, title: 'Clasificación de los sustantivos', done: false },
+        { id: 54, unit: 2, title: 'Ortografía en órbita', done: false },
+        { id: 55, unit: 2, title: 'Evaluación', done: false },
+
+        // UNIDAD 3 (56 - 69)
+        { id: 56, unit: 3, title: 'Prepárate para la misión', done: false },
+        { id: 57, unit: 3, title: 'Los instructivos, textos que comunican', done: false },
+        { id: 58, unit: 3, title: 'Seguimiento de instrucciones orales', done: false },
+        { id: 59, unit: 3, title: 'Las fuentes de información', done: false },
+        { id: 60, unit: 3, title: 'Los medios de comunicación', done: false },
+        { id: 61, unit: 3, title: 'Las descripciones', done: false },
+        { id: 62, unit: 3, title: 'Eventos en una historia', done: false },
+        { id: 63, unit: 3, title: 'Cuentos y poemas para compartir', done: false },
+        { id: 64, unit: 3, title: 'Lecturas estelares', done: false },
+        { id: 65, unit: 3, title: 'El número y género de los sustantivos', done: false },
+        { id: 66, unit: 3, title: 'Adjetivos, palabras para describir', done: false },
+        { id: 67, unit: 3, title: 'Palabras que indican acción', done: false },
+        { id: 68, unit: 3, title: 'Ortografía en órbita', done: false },
+        { id: 69, unit: 3, title: 'Evaluación', done: false },
+
+        // UNIDAD 4 (70 - 82)
+        { id: 70, unit: 4, title: 'Prepárate para la misión', done: false },
+        { id: 71, unit: 4, title: 'Interpreto ideas con sentido completo', done: false },
+        { id: 72, unit: 4, title: 'Expresiones interrogativas y exclamativas', done: false },
+        { id: 73, unit: 4, title: 'Información para ubicarme en el tiempo', done: false },
+        { id: 74, unit: 4, title: 'Yo tomo la palabra y opino', done: false },
+        { id: 75, unit: 4, title: 'Narrar experiencias usando oraciones', done: false },
+        { id: 76, unit: 4, title: 'Las palabras y su contexto', done: false },
+        { id: 77, unit: 4, title: 'Lectura de palabras con ideas similares y contrarias', done: false },
+        { id: 78, unit: 4, title: 'Lecturas estelares', done: false },
+        { id: 79, unit: 4, title: 'Uso de la letra mayúscula', done: false },
+        { id: 80, unit: 4, title: 'Escritura de párrafos', done: false },
+        { id: 81, unit: 4, title: 'Ortografía en órbita', done: false },
+        { id: 82, unit: 4, title: 'Evaluación', done: false }
+      ]
+    };
+
+    let appState = loadState();
+    let isEditMode = false;
+    let activeUnitFilter = 'all';
+    let isAllView = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Error loading saved state:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (!silent) showToast('Cambios guardados en este navegador');
+      } catch (e) {
+        console.error('Error saving state:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // Render all dynamic fields
+    function renderAll() {
+      // Meta fields
+      document.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.getAttribute('data-field');
+        if (appState.meta[key] !== undefined) {
+          el.textContent = appState.meta[key];
+        }
+      });
+
+      renderDescriptores();
+      renderCompetencias();
+      renderBibliografia();
+      renderTopics();
+      updateProgress();
+    }
+
+    function renderDescriptores() {
+      const container = document.getElementById('descriptores-grid');
+      container.innerHTML = appState.descriptores.map((item, idx) => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#3F72AF] shadow-sm transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-[#1F3C88] text-[#F2C94C] font-extrabold text-xs flex items-center justify-center shrink-0">
+                ${item.num}
+              </span>
+              <h4 contenteditable="${isEditMode}" onblur="updateArrayItem('descriptores', ${idx}, 'title', this.textContent)" class="editable-field font-bold text-[#1F3C88] text-sm">
+                ${item.title}
+              </h4>
+            </div>
+            <p contenteditable="${isEditMode}" onblur="updateArrayItem('descriptores', ${idx}, 'desc', this.textContent)" class="editable-field text-xs text-slate-600 leading-relaxed">
+              ${item.desc}
+            </p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCompetencias() {
+      const container = document.getElementById('competencias-grid');
+      container.innerHTML = appState.competencias.map((item, idx) => `
+        <div class="bg-[#EEF3FB]/60 rounded-2xl p-4 border border-slate-200 border-l-4 border-l-[#3F72AF] hover:shadow-sm transition">
+          <div class="flex items-center gap-2.5 mb-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#3F72AF] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+              ${item.num}
+            </span>
+            <h4 contenteditable="${isEditMode}" onblur="updateArrayItem('competencias', ${idx}, 'title', this.textContent)" class="editable-field font-bold text-[#1F3C88] text-sm sm:text-base">
+              ${item.title}
+            </h4>
+          </div>
+          <p contenteditable="${isEditMode}" onblur="updateArrayItem('competencias', ${idx}, 'desc', this.textContent)" class="editable-field text-xs sm:text-sm text-slate-600 leading-relaxed pl-9">
+            ${item.desc}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function renderBibliografia() {
+      const list = document.getElementById('biblio-list');
+      list.innerHTML = appState.bibliografiaExtra.map((item, idx) => `
+        <li class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-bookmark text-[#3F72AF]"></i>
+            <span contenteditable="${isEditMode}" onblur="updateBiblioExtra(${idx}, this.textContent)" class="editable-field">${item}</span>
+          </div>
+          <button onclick="removeBiblioExtra(${idx})" class="no-print text-slate-400 hover:text-red-600 transition" title="Eliminar">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function updateArrayItem(arrName, idx, field, value) {
+      appState[arrName][idx][field] = value.trim();
+      saveState(true);
+    }
+
+    function updateBiblioExtra(idx, value) {
+      appState.bibliografiaExtra[idx] = value.trim();
+      saveState(true);
+    }
+
+    function addBibliographyItem() {
+      appState.bibliografiaExtra.push('Nueva referencia bibliográfica o guía didáctica (haz clic en Activar Edición para modificar).');
+      renderBibliografia();
+      saveState();
+    }
+
+    function removeBiblioExtra(idx) {
+      appState.bibliografiaExtra.splice(idx, 1);
+      renderBibliografia();
+      saveState();
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      isAllView = false;
+      document.body.classList.remove('print-show-all');
+      const btnAll = document.getElementById('btn-all-view');
+      btnAll.classList.remove('bg-[#1F3C88]', 'text-white');
+      btnAll.classList.add('text-[#1F3C88]', 'bg-transparent');
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        const badge = btn.querySelector('span:first-child');
+        if (isTarget) {
+          btn.classList.add('bg-[#1F3C88]', 'text-white', 'font-bold', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'font-semibold', 'hover:bg-slate-100');
+          if (badge) {
+            badge.classList.remove('bg-[#EEF3FB]', 'text-[#1F3C88]');
+            badge.classList.add('bg-[#F2C94C]', 'text-[#1F3C88]');
+          }
+        } else {
+          btn.classList.remove('bg-[#1F3C88]', 'text-white', 'font-bold', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'font-semibold', 'hover:bg-slate-100');
+          if (badge) {
+            badge.classList.add('bg-[#EEF3FB]', 'text-[#1F3C88]');
+            badge.classList.remove('bg-[#F2C94C]');
+          }
+        }
+      });
+    }
+
+    function toggleAllView() {
+      isAllView = !isAllView;
+      const btnAll = document.getElementById('btn-all-view');
+      if (isAllView) {
+        document.body.classList.add('print-show-all');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('hidden'));
+        btnAll.classList.add('bg-[#1F3C88]', 'text-white');
+        btnAll.classList.remove('text-[#1F3C88]');
+      } else {
+        switchTab('tab-1');
+      }
+    }
+
+    // Edit Mode Toggle
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('btn-edit-mode');
+      const label = document.getElementById('edit-mode-label');
+
+      if (isEditMode) {
+        document.body.classList.add('edit-mode-active');
+        btn.classList.remove('bg-white/10');
+        btn.classList.add('bg-[#F2C94C]', 'text-[#1F3C88]');
+        label.textContent = 'Guardar Edición';
+        document.querySelectorAll('[data-field]').forEach(el => {
+          el.setAttribute('contenteditable', 'true');
+        });
+        showToast('Modo edición activo: haz clic en cualquier texto resaltado para editar');
+      } else {
+        document.body.classList.remove('edit-mode-active');
+        btn.classList.add('bg-white/10');
+        btn.classList.remove('bg-[#F2C94C]', 'text-[#1F3C88]');
+        label.textContent = 'Activar Edición';
+        document.querySelectorAll('[data-field]').forEach(el => {
+          const key = el.getAttribute('data-field');
+          appState.meta[key] = el.textContent.trim();
+          el.setAttribute('contenteditable', 'false');
+        });
+        saveState();
+      }
+      renderDescriptores();
+      renderCompetencias();
+      renderBibliografia();
+      renderTopics();
+    }
+
+    // Periodo Doble 70-Min Interactive Timer Bar
+    function updateTimerBar() {
+      const m1 = parseInt(document.getElementById('input-m1').value) || 0;
+      const m2 = parseInt(document.getElementById('input-m2').value) || 0;
+      const m3 = parseInt(document.getElementById('input-m3').value) || 0;
+      const m4 = parseInt(document.getElementById('input-m4').value) || 0;
+      const total = m1 + m2 + m3 + m4;
+
+      document.getElementById('lbl-m1').textContent = m1;
+      document.getElementById('lbl-m2').textContent = m2;
+      document.getElementById('lbl-m3').textContent = m3;
+      document.getElementById('lbl-m4').textContent = m4;
+
+      const totalDisplay = document.getElementById('total-minutes-display');
+      if (total === 70) {
+        totalDisplay.textContent = 'Total: 70 min (Óptimo)';
+        totalDisplay.className = 'text-emerald-700 font-bold';
+      } else {
+        totalDisplay.textContent = `Total: ${total} min (Meta: 70 min)`;
+        totalDisplay.className = 'text-amber-600 font-bold';
+      }
+
+      const safeTotal = total > 0 ? total : 1;
+      document.getElementById('bar-m1').style.width = `${(m1 / safeTotal) * 100}%`;
+      document.getElementById('bar-m2').style.width = `${(m2 / safeTotal) * 100}%`;
+      document.getElementById('bar-m3').style.width = `${(m3 / safeTotal) * 100}%`;
+      document.getElementById('bar-m4').style.width = `${(m4 / safeTotal) * 100}%`;
+    }
+
+    // Contents / Topics Filtering & Progress
+    function filterUnit(unit) {
+      activeUnitFilter = unit;
+      document.querySelectorAll('.unit-filter-btn').forEach(btn => {
+        const btnUnit = btn.getAttribute('data-unit-filter');
+        if (String(btnUnit) === String(unit)) {
+          btn.classList.add('bg-[#1F3C88]', 'text-white', 'font-bold');
+          btn.classList.remove('bg-white', 'text-slate-700', 'font-semibold', 'border');
+        } else {
+          btn.classList.remove('bg-[#1F3C88]', 'text-white', 'font-bold');
+          btn.classList.add('bg-white', 'text-slate-700', 'font-semibold', 'border');
+        }
+      });
+      renderTopics();
+    }
+
+    function toggleTopicDone(id) {
+      const topic = appState.contenidos.find(t => t.id === id);
+      if (topic) {
+        topic.done = !topic.done;
+        saveState(true);
+        updateProgress();
+        renderTopics();
+      }
+    }
+
+    function updateTopicTitle(id, newTitle) {
+      const topic = appState.contenidos.find(t => t.id === id);
+      if (topic && newTitle.trim()) {
+        topic.title = newTitle.trim();
+        saveState(true);
+      }
+    }
+
+    function deleteTopic(id) {
+      appState.contenidos = appState.contenidos.filter(t => t.id !== id);
+      saveState();
+      updateProgress();
+      renderTopics();
+    }
+
+    function updateProgress() {
+      const total = appState.contenidos.length;
+      const done = appState.contenidos.filter(t => t.done).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progress-text').textContent = `${pct}% (${done} de ${total})`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('badge-progress').textContent = `${done}/${total}`;
+    }
+
+    function renderTopics() {
+      const container = document.getElementById('topics-container');
+      const searchVal = (document.getElementById('search-topics')?.value || '').toLowerCase().trim();
+
+      const units = activeUnitFilter === 'all' ? [1, 2, 3, 4] : [Number(activeUnitFilter)];
+      const unitMeta = {
+        1: { title: 'UNIDAD 1 · Fundamentos de Lectoescritura, Vocales, Consonantes y Sílabas', badge: 'Bloque I' },
+        2: { title: 'UNIDAD 2 · Comunicación del Entorno, Diálogos, Sílabas y Sustantivos', badge: 'Bloque II' },
+        3: { title: 'UNIDAD 3 · Textos Instructivos, Descripciones, Género/Número, Adjetivos y Verbos', badge: 'Bloque III' },
+        4: { title: 'UNIDAD 4 · Oraciones con Sentido Completo, Expresiones, Opinión y Párrafos', badge: 'Bloque IV' }
+      };
+
+      let html = '';
+
+      units.forEach(u => {
+        const items = appState.contenidos.filter(t => {
+          const matchesUnit = t.unit === u;
+          const matchesSearch = !searchVal || t.title.toLowerCase().includes(searchVal) || String(t.id).includes(searchVal);
+          return matchesUnit && matchesSearch;
+        });
+
+        if (items.length === 0) return;
+
+        const unitDone = items.filter(i => i.done).length;
+
+        html += `
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+            <div class="bg-[#EEF3FB] px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-[#1F3C88] text-[#F2C94C] text-xs font-extrabold">${unitMeta[u].badge}</span>
+                <h3 class="font-bold text-[#1F3C88] text-sm sm:text-base">${unitMeta[u].title}</h3>
+              </div>
+              <span class="text-xs font-bold text-[#3F72AF] bg-white px-3 py-1 rounded-full border border-[#3F72AF]/20">
+                ${unitDone} / ${items.length} impartidos
+              </span>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${items.map(item => {
+                const isMilestone = item.title.toLowerCase().includes('prepárate para la misión') || item.title.toLowerCase() === 'evaluación' || item.title.toLowerCase().includes('ortografía en órbita') || item.title.toLowerCase().includes('lecturas estelares');
+                return `
+                  <div class="group flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${item.done ? 'bg-emerald-50/70 border-emerald-200' : isMilestone ? 'bg-amber-50/50 border-[#F2C94C]/60' : 'bg-white border-slate-200 hover:border-[#3F72AF]'}">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTopicDone(${item.id})" class="no-print w-4 h-4 rounded accent-[#1F3C88] cursor-pointer shrink-0" />
+                      <span class="w-6 h-6 rounded-md text-[11px] font-extrabold flex items-center justify-center shrink-0 ${item.done ? 'bg-emerald-600 text-white' : isMilestone ? 'bg-[#F2C94C] text-[#1F3C88]' : 'bg-[#EEF3FB] text-[#1F3C88]'}">
+                        ${item.id}
+                      </span>
+                      <span contenteditable="${isEditMode}" onblur="updateTopicTitle(${item.id}, this.textContent)" class="editable-field text-xs sm:text-sm font-medium truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}" title="${item.title}">
+                        ${item.title}
+                      </span>
+                    </label>
+                    ${isEditMode ? `
+                      <button onclick="deleteTopic(${item.id})" class="no-print text-red-400 hover:text-red-600 px-1" title="Eliminar tema">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            <i class="fa-solid fa-folder-open text-3xl text-slate-400 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">No se encontraron contenidos con ese criterio.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Template Adaptation Modal
+    function openTemplateModal() {
+      document.getElementById('modal-materia').value = appState.meta.materia;
+      document.getElementById('modal-grado').value = appState.meta.grado;
+      document.getElementById('modal-docente').value = appState.meta.docente;
+      document.getElementById('modal-tema').value = appState.meta.tema;
+      document.getElementById('template-modal').classList.remove('hidden');
+    }
+
+    function closeTemplateModal() {
+      document.getElementById('template-modal').classList.add('hidden');
+    }
+
+    function saveTemplateModal() {
+      appState.meta.materia = document.getElementById('modal-materia').value.trim() || appState.meta.materia;
+      appState.meta.grado = document.getElementById('modal-grado').value.trim() || appState.meta.grado;
+      appState.meta.docente = document.getElementById('modal-docente').value.trim() || appState.meta.docente;
+      appState.meta.tema = document.getElementById('modal-tema').value.trim() || appState.meta.tema;
+      saveState();
+      renderAll();
+      closeTemplateModal();
+    }
+
+    function clearContentsForNewSubject() {
+      appState.meta.materia = document.getElementById('modal-materia').value.trim() || 'NUEVA MATERIA';
+      appState.meta.grado = document.getElementById('modal-grado').value.trim() || 'GRADO';
+      appState.meta.docente = document.getElementById('modal-docente').value.trim() || 'DOCENTE';
+      appState.meta.tema = document.getElementById('modal-tema').value.trim() || 'Plan Anual 2026';
+      appState.contenidos = [
+        { id: 1, unit: 1, title: 'Prepárate para la misión - Unidad 1', done: false },
+        { id: 2, unit: 1, title: 'Evaluación Unidad 1', done: false },
+        { id: 3, unit: 2, title: 'Prepárate para la misión - Unidad 2', done: false },
+        { id: 4, unit: 2, title: 'Evaluación Unidad 2', done: false },
+        { id: 5, unit: 3, title: 'Prepárate para la misión - Unidad 3', done: false },
+        { id: 6, unit: 3, title: 'Evaluación Unidad 3', done: false },
+        { id: 7, unit: 4, title: 'Prepárate para la misión - Unidad 4', done: false },
+        { id: 8, unit: 4, title: 'Evaluación Unidad 4', done: false }
+      ];
+      saveState();
+      renderAll();
+      closeTemplateModal();
+      showToast('Plantilla adaptada y lista para agregar contenidos de la nueva materia');
+    }
+
+    // Add Topic Modal
+    function openAddTopicModal() {
+      document.getElementById('new-topic-title').value = '';
+      document.getElementById('topic-modal').classList.remove('hidden');
+    }
+
+    function closeAddTopicModal() {
+      document.getElementById('topic-modal').classList.add('hidden');
+    }
+
+    function confirmAddTopic() {
+      const unit = Number(document.getElementById('new-topic-unit').value);
+      const title = document.getElementById('new-topic-title').value.trim();
+      if (!title) return;
+
+      const maxId = appState.contenidos.reduce((max, t) => Math.max(max, t.id), 0);
+      appState.contenidos.push({
+        id: maxId + 1,
+        unit,
+        title,
+        done: false
+      });
+
+      saveState();
+      updateProgress();
+      renderTopics();
+      closeAddTopicModal();
+      showToast(`Tema agregado a la Unidad ${unit}`);
+    }
+
+    function resetToDefault() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      renderAll();
+      showToast('Datos originales de Comunicación y Lenguaje restaurados');
+    }
+
+    function printFullPlan() {
+      document.body.classList.add('print-show-all');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('hidden'));
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      switchTab('tab-1');
+    });
+  </script>
+</body>
+</html>
